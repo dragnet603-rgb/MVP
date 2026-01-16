@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Upload Video</title>
+    <style>
+      /* Reset some default margins */
+      body,
+      html {
+        margin: 0;
+        padding: 0;
+        font-family: Arial, sans-serif;
+        background: #0f0f0f;
+        color: #fff;
+      }
+
+      /* Center app and allow padding on small screens */
+      .app {
+        max-width: 450px;
+        margin: 20px auto;
+        background: #181818;
+        padding: 20px;
+        border-radius: 10px;
+        box-sizing: border-box;
+      }
+
+      /* Titles */
+      h1 {
+        font-size: 1.5rem;
+        margin-bottom: 10px;
+        text-align: center;
+      }
+
+      p {
+        font-size: 1rem;
+        color: #aaa;
+        text-align: center;
+        margin-bottom: 15px;
+      }
+
+      /* Inputs and buttons full width, touch-friendly */
+      input[type="file"],
+      button {
+        width: 100%;
+        padding: 14px;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        border: none;
+        font-size: 16px;
+        box-sizing: border-box;
+      }
+
+      button {
+        background: #ff3b3b;
+        color: #fff;
+        cursor: pointer;
+      }
+
+      /* Disable button style */
+      button:disabled {
+        background: #444;
+        cursor: not-allowed;
+      }
+
+      /* Video responsive */
+      video {
+        width: 100%;
+        max-height: 300px;
+        margin-bottom: 15px;
+        border-radius: 6px;
+        background: #000;
+      }
+
+      /* Result box */
+      .result {
+        margin-top: 20px;
+        background: #111;
+        padding: 15px;
+        border-radius: 8px;
+        display: none;
+      }
+
+      .verdict {
+        font-size: 1.2rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+      }
+
+      .good {
+        color: #4caf50;
+      }
+
+      .bad {
+        color: #ff3b3b;
+      }
+
+      #reason,
+      #fix {
+        font-size: 0.95rem;
+        margin-bottom: 6px;
+        word-wrap: break-word;
+      }
+
+      /* Mobile tweaks */
+      @media (max-width: 400px) {
+        .app {
+          padding: 15px;
+          margin: 10px;
+        }
+        h1 {
+          font-size: 1.3rem;
+        }
+        input[type="file"],
+        button {
+          padding: 12px;
+          font-size: 15px;
+        }
+        video {
+          max-height: 220px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <h1>Upload Your Short</h1>
+      <p>Upload a Short and wait for a verdict.</p>
+
+      <input type="file" id="videoInput" accept="video/*" />
+      <video id="video" controls></video>
+      <button id="uploadBtn">Upload & Wait for Verdict</button>
+
+      <div class="result" id="result">
+        <div class="verdict" id="verdict"></div>
+        <div id="reason"></div>
+        <div id="fix"></div>
+      </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      const socket = io();
+      const videoInput = document.getElementById("videoInput");
+      const video = document.getElementById("video");
+      const uploadBtn = document.getElementById("uploadBtn");
+      const resultDiv = document.getElementById("result");
+      const verdictDiv = document.getElementById("verdict");
+      const reasonDiv = document.getElementById("reason");
+      const fixDiv = document.getElementById("fix");
+
+      let userSocketId;
+
+      socket.on("connect", () => {
+        userSocketId = socket.id;
+      });
+
+      // 1️⃣ Show video preview immediately when file is selected
+      videoInput.addEventListener("change", () => {
+        const file = videoInput.files[0];
+        if (!file) return;
+
+        video.src = URL.createObjectURL(file);
+        video.load();
+        // video.play().catch(() => {}); // optional auto-play
+      });
+
+      // 2️⃣ Upload button only sends to backend
+      uploadBtn.addEventListener("click", async () => {
+        const file = videoInput.files[0];
+        if (!file) return alert("Choose a video first");
+
+        const formData = new FormData();
+        formData.append("video", file);
+        formData.append("socketId", socket.id);
+
+        uploadBtn.disabled = true;
+        uploadBtn.textContent = "Uploading...";
+
+        await fetch("/upload", { method: "POST", body: formData });
+
+        uploadBtn.textContent = "Waiting for Verdict...";
+      });
+
+      // Receive verdict from admin
+      socket.on("receiveVerdict", (data) => {
+        verdictDiv.textContent = data.verdict;
+        verdictDiv.className =
+          "verdict " + (data.verdict === "SKIPPABLE" ? "bad" : "good");
+        reasonDiv.textContent = "Reason: " + data.reason;
+        fixDiv.textContent = "Fix: " + data.fix;
+        resultDiv.style.display = "block";
+      });
+    </script>
+  </body>
+</html>

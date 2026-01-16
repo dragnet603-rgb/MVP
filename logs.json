@@ -1,0 +1,18 @@
+[
+  {
+    "event": "verdict_sent",
+    "userSocketId": "L1BaO6BE__sY79_LAAAF",
+    "verdict": "nice",
+    "reason": "nice",
+    "fix": "nice",
+    "timestamp": 1768574144289
+  },
+  {
+    "event": "verdict_sent",
+    "userSocketId": "9otrbJTFkjkZLvIHAAAP",
+    "verdict": "WHAT",
+    "reason": "THIS HALEEM?",
+    "fix": "THIS HALEEM?",
+    "timestamp": 1768574520010
+  }
+]

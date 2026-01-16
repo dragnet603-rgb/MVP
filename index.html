@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>First Second Analyzer - Test MVP</title>
+    <style>
+      body {
+        background: #0f0f0f;
+        color: #fff;
+        font-family: Arial, sans-serif;
+        display: flex;
+        justify-content: center;
+        padding: 40px;
+      }
+
+      .app {
+        width: 450px;
+        background: #181818;
+        padding: 20px;
+        border-radius: 10px;
+      }
+
+      h1 {
+        font-size: 20px;
+        margin-bottom: 8px;
+      }
+
+      p {
+        font-size: 14px;
+        color: #aaa;
+        margin-bottom: 20px;
+      }
+
+      input[type="file"] {
+        width: 100%;
+        margin-bottom: 15px;
+      }
+
+      video {
+        width: 100%;
+        background: #000;
+        margin-bottom: 15px;
+      }
+
+      button {
+        width: 100%;
+        padding: 12px;
+        background: #ff3b3b;
+        border: none;
+        border-radius: 6px;
+        color: #fff;
+        font-size: 14px;
+        cursor: pointer;
+        margin-bottom: 10px;
+      }
+
+      button:disabled {
+        background: #444;
+        cursor: not-allowed;
+      }
+
+      .result {
+        margin-top: 20px;
+        background: #111;
+        padding: 15px;
+        border-radius: 8px;
+        display: none;
+      }
+
+      .verdict {
+        font-size: 18px;
+        font-weight: bold;
+        margin-bottom: 10px;
+      }
+
+      .bad {
+        color: #ff3b3b;
+      }
+
+      .good {
+        color: #4caf50;
+      }
+
+      .fix {
+        margin-top: 10px;
+        display: none;
+        background: #222;
+        padding: 10px;
+        border-radius: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <h1>First Second Analyzer</h1>
+      <p>Upload a Short. We'll check if it stops the scroll.</p>
+
+      <input type="file" accept="video/*" id="videoInput" />
+      <video id="video" controls></video>
+
+      <button id="analyzeBtn" disabled>Analyze First Second</button>
+
+      <div class="result" id="result">
+        <div class="verdict" id="verdict"></div>
+        <button id="showFixBtn">Show Fix</button>
+        <div class="fix" id="fix"></div>
+      </div>
+    </div>
+
+    <script>
+      const videoInput = document.getElementById("videoInput");
+      const video = document.getElementById("video");
+      const analyzeBtn = document.getElementById("analyzeBtn");
+      const resultDiv = document.getElementById("result");
+      const verdictDiv = document.getElementById("verdict");
+      const showFixBtn = document.getElementById("showFixBtn");
+      const fixDiv = document.getElementById("fix");
+
+      videoInput.addEventListener("change", () => {
+        const file = videoInput.files[0];
+        if (file) {
+          video.src = URL.createObjectURL(file);
+          analyzeBtn.disabled = false;
+          resultDiv.style.display = "none";
+          fixDiv.style.display = "none";
+        }
+      });
+
+      analyzeBtn.addEventListener("click", () => {
+        analyzeBtn.disabled = true;
+        analyzeBtn.textContent = "Analyzing...";
+
+        setTimeout(() => {
+          const response = fakeAnalysis();
+
+          verdictDiv.textContent = response.verdict;
+          verdictDiv.className =
+            "verdict " + (response.verdict === "SKIPPABLE" ? "bad" : "good");
+
+          fixDiv.textContent = response.fix;
+          fixDiv.style.display = "none"; // hide fix initially
+
+          resultDiv.style.display = "block";
+
+          analyzeBtn.textContent = "Analyze Another";
+          analyzeBtn.disabled = false;
+        }, 800);
+      });
+
+      showFixBtn.addEventListener("click", () => {
+        fixDiv.style.display = "block";
+      });
+
+      function fakeAnalysis() {
+        const verdicts = [
+          {
+            verdict: "SKIPPABLE",
+            fixes: [
+              "Start the clip where movement begins.",
+              "Zoom in so one subject dominates first frame.",
+              "Cut directly to the action, remove static intro.",
+            ],
+          },
+          {
+            verdict: "SCROLL-STOPPING",
+            fixes: [
+              "Keep immediate motion and visual tension.",
+              "Maintain curiosity-inducing first frame.",
+              "Use a strong focal point to grab attention instantly.",
+            ],
+          },
+        ];
+
+        // Randomly pick verdict
+        const choice = verdicts[Math.floor(Math.random() * verdicts.length)];
+        const fixChoice =
+          choice.fixes[Math.floor(Math.random() * choice.fixes.length)];
+
+        return {
+          verdict: choice.verdict,
+          fix: fixChoice,
+        };
+      }
+    </script>
+  </body>
+</html>
